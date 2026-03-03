@@ -5,16 +5,15 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { UsersPage } from "./components/UsersPage.tsx";
 import { PostsPage } from "./components/PostsPage.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { PostDetails } from "./components/PostDetails.tsx";
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 const queryClient = new QueryClient({
   // defaultOptions: {
   //   queries: {
-  //     staleTime: 1000 * 60 * 5,
+  //     staleTime: 1000 * 60 * 5
   //   }
   // }
-});
+})
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -25,7 +24,6 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<App />}>
             <Route path="/users" element={<UsersPage />} />
             <Route path="/posts" element={<PostsPage />} />
-            <Route path="/posts/:id" element={<PostDetails />} />
           </Route>
         </Routes>
       </BrowserRouter>

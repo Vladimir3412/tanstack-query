@@ -1,102 +1,81 @@
-import {
-  keepPreviousData,
-  useQueries,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { api } from "../api/api";
-import { Suspense } from "react";
-import { Link } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from './../api/api';
+
+
+
 
 type Post = {
-  id: string;
-  title: string;
-};
+  id: number,
+  title: string,
+  views: number
+}
+
 
 function getPosts() {
-  return api.get<Post[]>("/posts", {}).then((res) => res.data);
+  return api.get<Post[]>('/posts').then((res) => res.data)
 }
 
-function getNotifications() {
-  return api
-    .get<{ notificationsCount: number }>(`/notifications`)
-    .then((res) => res.data);
-}
-
-// const ServerPageInNextJs = () => {
-//   const posts = await getPosts();
-
-//   return <PostsPage initialPosts={posts} />
+// function getAuthData() {
+//   return new Promise((res) => {
+//     setTimeout(() => res({ userData: {} }), 1500);
+//   })
 // }
 
-function PostsList() {
-  const queryClient = useQueryClient();
+// function getPostById(id: number) {
+//   return api.get<Post>(`/posts/${id}`).then((res) => res.data)
+// }
 
-   // {id, title} - краткая инфа о посте для списка
-  const {
-    data: posts,
-    isFetching,
-    isLoading,
-    isPending,
-  } = useQuery({
-    queryKey: ["posts"],
+function PostLits() {
+  const queryClient =  useQueryClient()
+
+  const { data: posts, isFetching, isLoading, isPending, refetch} = useQuery({
+    queryKey: ['posts'],
     queryFn: getPosts,
     retry: false,
-    staleTime: 1000 * 60 * 5,
-    // initialData: initialPosts,
-    // placeholderData: [
-    //   { id: 1, title: "####" },
-    //   { id: 2, title: "#######" },
-    //   { id: 3, title: "####" },
-    // ],
-    // placeholderData: ()
-    // refetchInterval: 1000,
-  });
+  })
 
-  // const cancelRequest = () => {
-  //   queryClient.cancelQueries({ queryKey: ["posts"] });
-  // };
-
+  
   // const invalidatePosts = () => {
-  //   queryClient.invalidateQueries({ queryKey: ["posts"] }); // Помечает данные как устаревшие (stale) + необязательно запускает запрос
-  //   // queryClient.refetchQueries({ queryKey: ["posts"] });
-  //   // queryClient.resetQueries({ queryKey: ["posts"] });
-  // };
+  //   queryClient.invalidateQueries({ 
+  //     queryKey: ['posts']
+  //   })
+  //   // помечает данные как устаревшие (stale) + необязательно запускает запрос
+  // }
 
   // const refetchPosts = () => {
-  //   queryClient.refetchQueries({ queryKey: ["posts"] }); // Запускает запрос немедленно
-  // };
+  //   queryClient.refetchQueries({
+  //     queryKey: ['posts']
+  //   }) // запускает запрос немедленно
+  // }
 
   // const resetQueries = () => {
-  //   // Например при logout из системы
-  //   queryClient.resetQueries({ queryKey: ["posts"] }); // Удаляет данные из кеша
-  // };
-
+  //   // например при выходе из системы, чтоб фулл стереть данные о пользователи
+  //   queryClient.resetQueries({
+  //     queryKey: ['posts']
+  //   }) // сбросит состояние, удаляет данные из кэша
+  // }
   return (
-    <div className="flex flex-col gap-4">
-      {/* <h1>notificationsCount = {notifications?.notificationsCount}</h1> */}
-      {/* <button
-        className="border border-gray-300 rounded-md p-2"
-        onClick={cancelRequest}
-      >
-        INVALIDATE
-      </button>
+    <div>
+      <button onClick={() => refetch()} className="bg-emerald-400 p-1 rounded-sm">INVALIDATE</button>
+
+
       {isFetching && <div>isFetching...</div>}
       {isLoading && <div>isLoading...</div>}
-      {isPending && <div>isPending...</div>} */}
-      {posts?.map((post) => (
-        <Link key={post.id} to={`/posts/${post.id}`}>
-          {post.id}.{post.title}
-        </Link>
+      {isPending && <div>isPending...</div>}
+
+      {posts?.map(post => (
+        <div key={post.id}>{post.id}.{post.title} {post.views}</div>
       ))}
+
+
     </div>
-  );
+  )
 }
 
 export const PostsPage = () => {
   return (
     <div className="flex flex-col gap-4">
-      <PostsList />
+      <PostLits/>
     </div>
   );
 };
